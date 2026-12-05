@@ -33,6 +33,7 @@ from acp.schema import (
 
 from . import __version__
 from .config import Settings
+from .diff_preview import build_patch_preview
 from .loop import AgentLoop, LoopCallbacks, ModelUnavailable, MutationUnconfirmed, OllamaClient
 from .mcp_client import ToolBackend, ToolsUnavailable, create_tool_backend
 
@@ -75,8 +76,9 @@ def _format_sources_footer(sources: list[dict[str, str]], answer: str) -> str:
 class DyzurnyAgent:
     """ACP agent connecting JetBrains IDE (Air) to the local Ollama + MCP ops loop."""
 
-    def __init__(self, loop: AgentLoop) -> None:
+    def __init__(self, loop: AgentLoop, settings: Settings | None = None) -> None:
         self._loop = loop
+        self._settings = settings or Settings.from_env()
         self._sessions: dict[str, SessionState] = {}
         self.connection: Client
 
@@ -135,10 +137,19 @@ class DyzurnyAgent:
             await self._say(session_id, "Describe the incident or ask a question about the system.")
             return PromptResponse(stop_reason="end_turn")
 
+        call_previews: dict[str, tuple[list[Any], list[Any]]] = {}
+
         async def on_tool_start(
             name: str, title: str, arguments: dict[str, Any], is_mutating: bool
         ) -> str:
             call_id = str(uuid4())
+            content, locations = (
+                build_patch_preview(arguments, self._settings)
+                if name == "propose_patch"
+                else ([], [])
+            )
+            if content or locations:
+                call_previews[call_id] = (content, locations)
             await self.connection.session_update(
                 session_id,
                 start_tool_call(
@@ -146,6 +157,8 @@ class DyzurnyAgent:
                     title=title,
                     kind="edit" if is_mutating else "search",
                     status="pending" if is_mutating else "in_progress",
+                    content=content or None,
+                    locations=locations or None,
                     raw_input=arguments,
                 ),
             )
@@ -170,6 +183,7 @@ class DyzurnyAgent:
         async def request_permission(
             call_id: str, title: str, arguments: dict[str, Any]
         ) -> bool:
+            content, locations = call_previews.get(call_id, ([], []))
             try:
                 response = await self.connection.request_permission(
                     session_id,
@@ -178,6 +192,8 @@ class DyzurnyAgent:
                         title=title,
                         kind="edit",
                         status="pending",
+                        content=content or None,
+                        locations=locations or None,
                         raw_input=arguments,
                     ),
                     [
@@ -245,7 +261,7 @@ async def run_acp(settings: Settings | None = None) -> None:
         ) as http,
     ):
         agent_loop = AgentLoop(OllamaClient(http, cfg), backend, cfg)
-        await run_agent(DyzurnyAgent(agent_loop))
+        await run_agent(DyzurnyAgent(agent_loop, cfg))
 
 
 def main() -> None:

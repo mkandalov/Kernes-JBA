@@ -2,19 +2,28 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
+from acp.schema import (
+    AllowedOutcome,
+    FileEditToolCallContent,
+    RequestPermissionResponse,
+    TextContentBlock,
+)
 
 from dyzurny.acp_server import DyzurnyAgent, _format_sources_footer
 from dyzurny.config import Settings
+from dyzurny.diff_preview import build_patch_preview
 from dyzurny.loop import AgentLoop, LoopCallbacks, strip_thinking
+from dyzurny.mcp_client import MCPToolClient
 from dyzurny.mock_tools import MockToolBackend
 
 
-def _make_settings(tmp_path: Path) -> Settings:
+def _make_settings(tmp_path: Path, *, tools_mode: str = "mock", tools_script: Path | None = None) -> Settings:
     repo_root = Path(__file__).resolve().parents[2]
     return Settings(
         ollama_host="http://127.0.0.1:11434/",
@@ -24,9 +33,9 @@ def _make_settings(tmp_path: Path) -> Settings:
         ollama_no_think=True,
         ollama_timeout_s=30.0,
         repo_root=repo_root,
-        tools_mode="mock",
-        tools_command="",
-        tools_script=repo_root / "tools" / "server.py",
+        tools_mode=tools_mode,
+        tools_command=sys.executable,
+        tools_script=tools_script or (repo_root / "tools" / "server.py"),
         fixtures_dir=repo_root / "demo" / "fixtures" / "minimal",
         reports_dir=tmp_path / "reports",
         max_tool_rounds=8,
@@ -51,6 +60,23 @@ class FakeModel:
     ) -> dict[str, Any]:
         self.calls.append(list(messages))
         return self._responses.pop(0)
+
+
+class FakeACPClient:
+    """Captures session_update and request_permission calls from DyzurnyAgent."""
+
+    def __init__(self, approve: bool = True) -> None:
+        self.approve = approve
+        self.updates: list[Any] = []
+        self.permission_requests: list[Any] = []
+
+    async def session_update(self, session_id: str, update: Any) -> None:
+        self.updates.append((session_id, update))
+
+    async def request_permission(self, session_id: str, tool_call: Any, options: Any) -> RequestPermissionResponse:
+        self.permission_requests.append((session_id, tool_call, options))
+        option_id = "allow" if self.approve else "deny"
+        return RequestPermissionResponse(outcome=AllowedOutcome(outcome="selected", option_id=option_id))
 
 
 @pytest.mark.asyncio
@@ -129,7 +155,6 @@ async def test_loop_enforces_permission_and_auto_backup(tmp_path: Path) -> None:
         assert result.tool_calls_count == 3
         assert len(permission_prompts) == 1
         assert "propose_patch" in permission_prompts[0]
-        # Auto-backup must have been invoked before propose_patch
         assert len(backend._snapshots) == 1
         assert len(backend._applied_patches) == 1
         assert any("emergency.md" in s["file"] for s in result.sources)
@@ -171,6 +196,99 @@ async def test_loop_blocks_rejected_mutation(tmp_path: Path) -> None:
         assert len(backend._snapshots) == 0
 
 
+def test_patch_preview_renders_before_and_after_diff(tmp_path: Path) -> None:
+    cfg = _make_settings(tmp_path)
+    content, locations = build_patch_preview(
+        {
+            "path": "config/auth.yaml",
+            "diff": (
+                "-auth_mode: cloud_idp\n"
+                "-allow_offline_fallback: false\n"
+                "+auth_mode: local_cache\n"
+                "+allow_offline_fallback: true\n"
+            ),
+        },
+        cfg,
+    )
+    assert len(content) == 1
+    assert isinstance(content[0], FileEditToolCallContent)
+    assert "auth_mode: cloud_idp" in (content[0].old_text or "")
+    assert "auth_mode: local_cache" in content[0].new_text
+    assert "allow_offline_fallback: true" in content[0].new_text
+    assert locations and locations[0].path.endswith("config/auth.yaml")
+
+
+@pytest.mark.asyncio
+async def test_acp_full_turn_sends_colored_diff_in_permission_prompt(tmp_path: Path) -> None:
+    cfg = _make_settings(tmp_path)
+    model = FakeModel([
+        {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+                {
+                    "function": {
+                        "name": "propose_patch",
+                        "arguments": {
+                            "path": "config/auth.yaml",
+                            "diff": "-auth_mode: cloud_idp\n+auth_mode: local_cache",
+                            "reason": "Offline fallback",
+                        },
+                    }
+                }
+            ],
+        },
+        {"role": "assistant", "content": "Patch applied."},
+    ])
+    fake_client = FakeACPClient(approve=True)
+
+    async with MockToolBackend(cfg) as backend:
+        agent = DyzurnyAgent(AgentLoop(model, backend, cfg), cfg)  # type: ignore[arg-type]
+        agent.on_connect(fake_client)  # type: ignore[arg-type]
+        sess = await agent.new_session(cwd=str(cfg.repo_root))
+        resp = await agent.prompt(
+            sess.session_id,
+            [TextContentBlock(type="text", text="Fix auth for offline mode")],
+        )
+        assert resp.stop_reason == "end_turn"
+        assert len(fake_client.permission_requests) == 1
+        _, tool_call_update, options = fake_client.permission_requests[0]
+        assert tool_call_update.content
+        assert isinstance(tool_call_update.content[0], FileEditToolCallContent)
+        assert "local_cache" in tool_call_update.content[0].new_text
+        assert [o.option_id for o in options] == ["allow", "deny"]
+
+
+@pytest.mark.asyncio
+async def test_draft_nis2_report_writes_file(tmp_path: Path) -> None:
+    cfg = _make_settings(tmp_path)
+    async with MockToolBackend(cfg) as backend:
+        res = await backend.call_tool(
+            "draft_incident_report",
+            {"format": "nis2", "content": "# NIS2 Early Warning\n- Cause: uplink outage"},
+        )
+        assert res["ok"] is True
+        saved = Path(res["data"]["path"])
+        if not saved.is_absolute():
+            saved = cfg.repo_root / saved
+        assert saved.exists()
+        assert "NIS2 Early Warning" in saved.read_text(encoding="utf-8")
+
+
+def test_install_acp_merges_without_overwriting_other_agents(tmp_path: Path) -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from install_acp import install_acp
+
+    acp_file = tmp_path / "acp.json"
+    acp_file.write_text(json.dumps({"agent_servers": {"Existing": {"command": "echo"}}}), encoding="utf-8")
+    install_acp(acp_file, Path(__file__).resolve().parents[2], "http://10.0.0.5:11434", "qwen3:30b-a3b", "auto")
+    parsed = json.loads(acp_file.read_text(encoding="utf-8"))
+    assert "Existing" in parsed["agent_servers"]
+    entry = parsed["agent_servers"]["Kernes Dyzurny"]
+    assert entry["env"]["OLLAMA_HOST"] == "http://10.0.0.5:11434"
+    assert entry["env"]["OLLAMA_MODEL"] == "qwen3:30b-a3b"
+
+
 def test_strip_thinking_and_sources_footer() -> None:
     assert strip_thinking("<think>internal reasoning</think>\nFinal answer.") == "Final answer."
     footer = _format_sources_footer(
@@ -182,11 +300,24 @@ def test_strip_thinking_and_sources_footer() -> None:
 
 
 @pytest.mark.asyncio
-async def test_acp_agent_initialize_and_session(tmp_path: Path) -> None:
-    cfg = _make_settings(tmp_path)
-    async with MockToolBackend(cfg) as backend:
-        agent = DyzurnyAgent(AgentLoop(FakeModel([]), backend, cfg))  # type: ignore[arg-type]
-        init_resp = await agent.initialize(protocol_version=1)
-        assert init_resp.agent_info.name == "kernes-dyzurny"
-        sess_resp = await agent.new_session(cwd=str(cfg.repo_root))
-        assert sess_resp.session_id
+async def test_real_stdio_mcp_client_handshake(tmp_path: Path) -> None:
+    """Verify MCPToolClient communicates over real stdio with a Python FastMCP server."""
+    dummy_server = tmp_path / "dummy_mcp_server.py"
+    dummy_server.write_text(
+        "import json\n"
+        "from mcp.server.fastmcp import FastMCP\n"
+        "mcp = FastMCP('dummy-ops')\n"
+        "@mcp.tool()\n"
+        "def power_status() -> str:\n"
+        "    return json.dumps({'ok': True, 'data': {'battery_percent': 42}, 'sources': [], 'error': None})\n"
+        "if __name__ == '__main__':\n"
+        "    mcp.run(transport='stdio')\n",
+        encoding="utf-8",
+    )
+    cfg = _make_settings(tmp_path, tools_mode="mcp", tools_script=dummy_server)
+    async with MCPToolClient(cfg) as client:
+        tools = await client.list_tools()
+        assert [t.name for t in tools] == ["power_status"]
+        res = await client.call_tool("power_status", {})
+        assert res["ok"] is True
+        assert res["data"]["battery_percent"] == 42

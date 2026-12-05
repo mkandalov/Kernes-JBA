@@ -5,12 +5,13 @@
 ---
 
 ## 🟢 Current state
-_Last updated: 05.12 23:32 — Misha_
+_Last updated: 05.12 23:44 — Misha_
 
-- **Misha's `agent/` core is implemented and tested (5/5 pytest passing).**
-  - ACP `stdio` server (`agent/dyzurny/acp_server.py`) ready for JetBrains Air (`acp.json.example`).
+- **Misha's `agent/` core is complete and tested (9/9 pytest passing).**
+  - ACP `stdio` server (`agent/dyzurny/acp_server.py`) ready for JetBrains Air with **native colored before/after diff previews** (`agent/dyzurny/diff_preview.py`) on `propose_patch` permission prompts.
+  - One-command JetBrains Air installer (`agent/install_acp.py`) that merges `"Kernes Dyzurny"` into `~/.jetbrains/acp.json`.
   - Ollama tool-calling loop (`agent/dyzurny/loop.py`) with `think: false` for Qwen3, `temperature=0.2`, automatic `backup` before `propose_patch`/`run_command`, permission gates (`session/request_permission`), and local source citation footer.
-  - Real MCP `stdio` client (`agent/dyzurny/mcp_client.py`) targeting `tools/server.py`, plus automatic fixture-backed mock fallback (`agent/dyzurny/mock_tools.py`) when `tools/server.py` does not exist yet.
+  - Real MCP `stdio` client (`agent/dyzurny/mcp_client.py`, verified against FastMCP over stdio) targeting `tools/server.py`, plus automatic fixture-backed mock fallback (`agent/dyzurny/mock_tools.py`) when `tools/server.py` does not exist yet.
   - Minimal `s1` fixtures in `demo/fixtures/minimal/` (`state/*.json`, `logs/auth.log`, `config/auth.yaml`, `kb/emergency.md`, `kb/criticality.md`).
   - Terminal CLI (`python -m dyzurny.cli`) for quick testing without opening IntelliJ.
 
@@ -32,14 +33,14 @@ export OLLAMA_HOST=http://<tsimur-lan-ip>:11434
 export OLLAMA_MODEL=qwen3:30b-a3b
 PYTHONPATH=agent agent/.venv/bin/python -m dyzurny.cli "Doctors can't log in, what's going on?"
 
-# 4. JetBrains Air integration
-# Copy acp.json.example -> ~/.jetbrains/acp.json (adjust paths & OLLAMA_HOST)
+# 4. JetBrains Air integration (one command, works on Tsimur's / Misha's / Andrii's laptop)
+python3 agent/install_acp.py --host http://127.0.0.1:11434 --model qwen3:30b-a3b
 ```
 
 ## ✅ Done
 - [x] Concept and README
 - [x] Roles and plan (`TEAM.md`), contracts (`AGENTS.md`)
-- [x] `agent/` core: config, MCP client + mock backend, prompts + NIS2/client/handover templates, Ollama loop, ACP `stdio` server, CLI, 5 passing tests
+- [x] `agent/` core: config, MCP client (FastMCP stdio verified) + mock backend, prompts + NIS2/client/handover templates, Ollama loop, ACP `stdio` server with native IDE colored diff previews, `install_acp.py`, CLI, 9 passing tests
 - [x] `demo/fixtures/minimal/` for `s1` smoke tests
 - [x] `acp.json.example`
 

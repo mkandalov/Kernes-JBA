@@ -58,6 +58,17 @@ class ToolBackend(Protocol):
 
 def _decode_mcp_result(result: CallToolResult) -> dict[str, Any]:
     data: Any = result.structuredContent
+    # FastMCP wraps plain return values as {"result": <value>}
+    if isinstance(data, dict) and set(data.keys()) == {"result"}:
+        inner = data["result"]
+        if isinstance(inner, str):
+            try:
+                data = json.loads(inner)
+            except json.JSONDecodeError:
+                data = {"text": inner}
+        else:
+            data = inner
+
     if data is None:
         blocks = [block.text for block in result.content if getattr(block, "type", None) == "text"]
         if len(blocks) == 1:
