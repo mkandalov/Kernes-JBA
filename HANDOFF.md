@@ -13,7 +13,8 @@ _Last updated: 05.12 23:15 — Misha_
 ## ▶️ How to run (fill in once code exists)
 ```bash
 # 1. Ollama
-ollama pull qwen2.5-coder:7b
+ollama pull qwen3:4b        # default (8 GB RAM); qwen3:8b on 16 GB+
+export OLLAMA_MODEL=qwen3:4b
 # 2. Tools server
 python tools/server.py
 # 3. Agent (normally started by JetBrains Air via ~/.jetbrains/acp.json)
@@ -45,5 +46,7 @@ _Misha/Tsimur fill this in before sleeping. Each item: what to do, where, how to
 
 ## 🧠 Decisions made along the way
 - **Final submission:** once the MVP is ready, all code is moved to the registered repo `https://github.com/refrigerator2/KERNES-AGENT-AI`. `Kernes-JBA` is the working repo.
+- **LLM:** `qwen3:4b` by default (Misha's M2 has 8 GB RAM, IntelliJ also needs memory), `qwen3:8b` on 16 GB+ machines, `llama3.2:3b` as fallback. Owner: Misha. See AGENTS.md §6.
+- Working folder on Misha's machine: `~/Desktop/JB-Kernes/Kernes-JBA`.
 - Python for the whole stack (agent + MCP tools) for faster integration.
 - All tools must also work **without Docker**, using `demo/state/*.json`, so the demo cannot fail.

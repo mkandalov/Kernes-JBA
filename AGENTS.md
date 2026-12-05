@@ -102,7 +102,14 @@ Each scenario has `demo/scenarios/sN/break.sh` and `reset.sh`.
 - **Python 3.11+** everywhere (one language = faster integration).
 - **ACP:** `agent-client-protocol` Python SDK or minimal JSON-RPC over stdio.
 - **MCP:** official `mcp` Python SDK.
-- **LLM:** Ollama, default `qwen2.5-coder:7b`; fallback `qwen3:4b` / `llama3.2:3b` for weak laptops. Model name from env `OLLAMA_MODEL`.
+- **LLM (owner: Misha):** served by **Ollama** on `localhost:11434`, model name from env `OLLAMA_MODEL`.
+  | Profile | Model | RAM (Q4) | When |
+  |---|---|---|---|
+  | **default** | `qwen3:4b` | ~2.6 GB | 8 GB laptops (Misha's M2 8 GB) with IntelliJ open; run in non-thinking mode (`/no_think`) for speed |
+  | strong | `qwen3:8b` | ~5.2 GB | 16 GB+ machines; best tool-calling quality, use for the final demo if available |
+  | fallback | `llama3.2:3b` | ~2.0 GB | if `qwen3:4b` is too slow / misbehaves |
+  - Keep context ≤ 8k tokens, keep tool schemas short, `temperature` 0.2.
+  - Never hard-code the model name; switching model must be a one-line env change.
 - **Storage:** SQLite (WAL) for KB index and Black Box.
 - **Demo:** Docker Compose; every tool must also work **without Docker** using `demo/state/` files.
 

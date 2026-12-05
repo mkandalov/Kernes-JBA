@@ -7,7 +7,7 @@
 
 | Person | Role | Folders | Deliverable |
 |---|---|---|---|
-| **Misha** | Agent core: ACP + LLM | `agent/` | Agent connects to JetBrains Air, calls tools, asks for permission, cites sources |
+| **Misha** | Agent core: ACP + **LLM deployment** | `agent/` | Ollama + model setup and benchmark, agent connects to JetBrains Air, calls tools, asks for permission, cites sources |
 | **Tsimur** | Tools + safety | `tools/` | MCP server with all tools, Black Box, backups, command whitelist |
 | **Andrii** | Demo, knowledge base, presentation + night shift 😄 | `demo/`, `kb/`, `docs/` | Demo system with 4 scenarios, runbooks, `DATASET.md`, demo script, slides. Also finishes whatever Misha and Tsimur leave in `HANDOFF.md` |
 
@@ -23,7 +23,7 @@ The night is split: first two of us, then Andrii alone. Therefore:
 ### Shift 1: Misha + Tsimur (≈ 23:00 – 03:30)
 | Time | Misha | Tsimur |
 |---|---|---|
-| 23:00–23:45 | `agent/` skeleton, `acp.json.example`, verify connection to Air | `tools/server.py` skeleton, result format (AGENTS §5.1) |
+| 23:00–23:45 | Install Ollama, `ollama pull qwen3:4b`, quick tool-calling test; `agent/` skeleton, `acp.json.example`, verify connection to Air | `tools/server.py` skeleton, result format (AGENTS §5.1) |
 | 23:45–00:15 | **Together:** `demo/fixtures/minimal` — a couple of logs, one runbook, `ups.json`. Nothing to test on without it | ← |
 | 00:15–02:00 | Ollama tool-calling loop, system prompt, mandatory source citations | Read-only tools: `service_status`, `read_logs`, `system_resources`, `power_status`, `git_history`, `search_docs` |
 | 02:00–03:00 | `request_permission` before mutating tools, status streaming | `blackbox`, `backup`/`restore`, `run_command` + whitelist, `propose_patch` |
@@ -31,7 +31,7 @@ The night is split: first two of us, then Andrii alone. Therefore:
 
 ### Shift 2: Andrii alone (≈ 03:30 until morning)
 In priority order:
-1. Read `HANDOFF.md` → check that `main` runs.
+1. Read `HANDOFF.md` → install Ollama + pull the model listed there → check that `main` runs.
 2. **`demo/medregistry`** + scenarios `s1`…`s4` (`break.sh` / `reset.sh`) + realistic logs + `demo/state/*.json`.
 3. **`kb/`**: `emergency.md`, `criticality.md`, `architecture.md`, `nis2_reporting.md` with numbered sections.
 4. Items from the "For Andrii" section in `HANDOFF.md` (unfinished tools, bugs).
