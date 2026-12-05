@@ -1,0 +1,22 @@
+{
+  "disk": {
+    "mount": "/",
+    "used_percent": 96.0,
+    "used_gb": 192.0,
+    "total_gb": 200.0,
+    "top_dirs": [
+      {"path": "/var/log/medregistry", "size_gb": 48.2}
+    ]
+  },
+  "memory": {
+    "used_percent": 62.5,
+    "used_gb": 10.0,
+    "total_gb": 16.0
+  },
+  "cpu": {
+    "load_1m": 1.45,
+    "load_5m": 1.20,
+    "load_15m": 0.95,
+    "cores": 4
+  }
+}

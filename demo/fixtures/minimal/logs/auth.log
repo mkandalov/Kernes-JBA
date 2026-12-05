@@ -1,7 +1,6 @@
-2026-12-05T23:01:02Z INFO  auth-svc: login attempt user=dr.kowalski
-2026-12-05T23:01:32Z ERROR auth-svc: timeout connecting to https://auth.cloud-idp.com/oauth/token after 30000ms
-2026-12-05T23:01:32Z WARN  auth-svc: login rejected user=dr.kowalski reason=idp_unreachable
-2026-12-05T23:02:10Z INFO  auth-svc: login attempt user=dr.nowak
-2026-12-05T23:02:40Z ERROR auth-svc: timeout connecting to https://auth.cloud-idp.com/oauth/token after 30000ms
-2026-12-05T23:02:40Z WARN  auth-svc: login rejected user=dr.nowak reason=idp_unreachable
-2026-12-05T23:03:05Z ERROR auth-svc: timeout connecting to https://auth.cloud-idp.com/oauth/token after 30000ms
+2026-12-05T23:10:01Z INFO auth Service started on :8001 (mode=cloud_idp)
+2026-12-05T23:14:12Z ERROR auth ConnectionTimeout: timeout connecting to https://auth.cloud-idp.com/oauth/token after 30000ms
+2026-12-05T23:14:43Z ERROR auth ConnectionTimeout: timeout connecting to https://auth.cloud-idp.com/oauth/token after 30000ms
+2026-12-05T23:15:14Z WARN auth Login failed for user dr.kowalski: upstream identity provider unreachable
+2026-12-05T23:15:45Z ERROR auth ConnectionTimeout: timeout connecting to https://auth.cloud-idp.com/oauth/token after 30000ms
+2026-12-05T23:16:02Z WARN auth Login failed for user dr.nowak: upstream identity provider unreachable

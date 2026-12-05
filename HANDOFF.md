@@ -5,47 +5,47 @@
 ---
 
 ## 🟢 Current state
-_Last updated: 05.12 23:44 — Misha_
+_Last updated: 05.12 23:55 — Tsimur_
 
-- **Misha's `agent/` core is complete and tested (9/9 pytest passing).**
-  - ACP `stdio` server (`agent/dyzurny/acp_server.py`) ready for JetBrains Air with **native colored before/after diff previews** (`agent/dyzurny/diff_preview.py`) on `propose_patch` permission prompts.
-  - One-command JetBrains Air installer (`agent/install_acp.py`) that merges `"Kernes Dyzurny"` into `~/.jetbrains/acp.json`.
-  - Ollama tool-calling loop (`agent/dyzurny/loop.py`) with `think: false` for Qwen3, `temperature=0.2`, automatic `backup` before `propose_patch`/`run_command`, permission gates (`session/request_permission`), and local source citation footer.
-  - Real MCP `stdio` client (`agent/dyzurny/mcp_client.py`, verified against FastMCP over stdio) targeting `tools/server.py`, plus automatic fixture-backed mock fallback (`agent/dyzurny/mock_tools.py`) when `tools/server.py` does not exist yet.
-  - Minimal `s1` fixtures in `demo/fixtures/minimal/` (`state/*.json`, `logs/auth.log`, `config/auth.yaml`, `kb/emergency.md`, `kb/criticality.md`).
-  - Terminal CLI (`python -m dyzurny.cli`) for quick testing without opening IntelliJ.
+- `tools/` MCP server + all 15 tools (read-only ops, SQLite FTS5 KB search, SHA-256 Black Box, snapshot backup/restore, whitelisted `run_command`, unified-diff `propose_patch`, incident report drafter) implemented on branch `tsimur/tools-mvp` with **22 passing pytest tests** (including live MCP stdio round-trip).
+- `demo/fixtures/minimal/` created (state JSONs, logs, `auth.yaml`, `emergency.md`, `criticality.md`) so `tools/` and `agent/` work offline without Docker.
+- `agent/` and full `demo/medregistry`, `kb/`, `docs/` still pending.
 
 ## ▶️ How to run
 ```bash
-# 0. Setup Python venv (once)
-python3 -m venv agent/.venv
-agent/.venv/bin/pip install -r agent/requirements.txt
-
-# 1. Run offline unit/smoke tests (no Ollama needed)
-PYTHONPATH=agent agent/.venv/bin/pytest -v agent/tests/test_agent.py
-
-# 2. Ollama (on Tsimur's 32 GB machine — LAN LLM server)
-OLLAMA_HOST=0.0.0.0 ollama serve
-ollama pull qwen3:30b-a3b
-
-# 3. Quick CLI test (point to Tsimur's LAN IP, or localhost with qwen3:4b)
+# 1. Ollama
+# On Tsimur's 32 GB machine (team LLM server, LAN only):
+OLLAMA_HOST=0.0.0.0 OLLAMA_VULKAN=1 ollama serve
+ollama pull qwen3:30b-a3b  # or qwen4:35b-a3b (requires Ollama >= 0.40.21)
+# On other laptops:
 export OLLAMA_HOST=http://<tsimur-lan-ip>:11434
 export OLLAMA_MODEL=qwen3:30b-a3b
-PYTHONPATH=agent agent/.venv/bin/python -m dyzurny.cli "Doctors can't log in, what's going on?"
+# Standalone fallback (no LAN): ollama pull qwen3:4b && export OLLAMA_MODEL=qwen3:4b OLLAMA_HOST=http://localhost:11434
 
-# 4. JetBrains Air integration (one command, works on Tsimur's / Misha's / Andrii's laptop)
-python3 agent/install_acp.py --host http://127.0.0.1:11434 --model qwen3:30b-a3b
+# 2. Tools server (Python 3.11+, offline, no Docker required)
+uv venv .venv && uv pip install --python .venv/bin/python -r tools/requirements.txt
+.venv/bin/pytest -v tools/tests
+.venv/bin/python tools/server.py
+# Verify Black Box hash chain:
+.venv/bin/python -m tools.blackbox.store
+
+# 3. Agent (normally started by JetBrains Air via ~/.jetbrains/acp.json)
+python -m dyzurny.acp_server
+
+# 4. Demo scenario
+./demo/scenarios/s1/break.sh
 ```
 
 ## ✅ Done
 - [x] Concept and README
-- [x] Roles and plan (`TEAM.md`), contracts (`AGENTS.md`)
-- [x] `agent/` core: config, MCP client (FastMCP stdio verified) + mock backend, prompts + NIS2/client/handover templates, Ollama loop, ACP `stdio` server with native IDE colored diff previews, `install_acp.py`, CLI, 9 passing tests
-- [x] `demo/fixtures/minimal/` for `s1` smoke tests
-- [x] Full knowledge base in `kb/` (`emergency.md`, `criticality.md`, `architecture.md`, `nis2_reporting.md`) with numbered sections
-- [x] All 4 reproducible demo scenarios (`demo/scenarios/s1..s4/break.sh` & `reset.sh`, zero Docker required; `s1` active by default)
-- [x] Jury documentation: `docs/DATASET.md` and 5-minute `docs/DEMO_SCRIPT.md`
-- [x] `acp.json.example`
+- [x] Roles and plan (TEAM.md), contracts (AGENTS.md)
+- [x] `demo/fixtures/minimal/` (state, logs, configs, minimal KB)
+- [x] `tools/` MCP server (`tools/server.py`) with all §5.2 tools + `verify_blackbox`
+- [x] `tools/blackbox/` SHA-256 hash-chained SQLite WAL audit log + tamper verifier
+- [x] `tools/backup/` snapshot backup & restore (auto-called before mutations)
+- [x] `tools/kb/` SQLite FTS5 section-aware runbook search with file/section/line citations
+- [x] `tools/whitelist.yaml` + injection-safe `run_command` and unified-diff `propose_patch`
+- [x] `tools/tests/` (22 tests passing, offline & Docker-free)
 
 ## 🔧 In progress / unfinished
 | What | Started by | Where it stopped | Files |

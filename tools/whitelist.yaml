@@ -1,0 +1,57 @@
+# Command whitelist for `run_command` (AGENTS.md §2 rule 6).
+# Each entry matches a tokenized argv prefix (shell=False, no shell metacharacters).
+# `mutating: true` triggers an automatic backup before execution.
+
+commands:
+  # Service management (Docker Compose)
+  - prefix: ["docker", "compose", "ps"]
+    mutating: false
+    description: "List compose services"
+  - prefix: ["docker", "compose", "logs"]
+    mutating: false
+    description: "Inspect compose logs"
+  - prefix: ["docker", "compose", "restart"]
+    mutating: true
+    description: "Restart a service container"
+  - prefix: ["docker", "compose", "stop"]
+    mutating: true
+    description: "Stop a non-critical service container"
+  - prefix: ["docker", "compose", "start"]
+    mutating: true
+    description: "Start a stopped service container"
+
+  # Git diagnostics and safe rollback
+  - prefix: ["git", "status"]
+    mutating: false
+    description: "Inspect git working tree"
+  - prefix: ["git", "log"]
+    mutating: false
+    description: "Inspect commit history"
+  - prefix: ["git", "diff"]
+    mutating: false
+    description: "Inspect git diff"
+  - prefix: ["git", "revert", "--no-edit"]
+    mutating: true
+    description: "Revert a bad commit"
+
+  # System diagnostics (read-only)
+  - prefix: ["df"]
+    mutating: false
+    description: "Check disk usage"
+  - prefix: ["free"]
+    mutating: false
+    description: "Check memory usage"
+  - prefix: ["uptime"]
+    mutating: false
+    description: "Check system load"
+  - prefix: ["ls"]
+    mutating: false
+    description: "List directory contents"
+
+  # Log cleanup / rotation (mutating)
+  - prefix: ["truncate", "-s", "0"]
+    mutating: true
+    description: "Truncate oversized log file"
+  - prefix: ["gzip"]
+    mutating: true
+    description: "Compress rotated log file"

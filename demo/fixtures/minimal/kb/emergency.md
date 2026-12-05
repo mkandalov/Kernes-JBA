@@ -1,16 +1,15 @@
-# Emergency Runbook — MedRegistry
+# Emergency Procedures — MedRegistry
 
-## 1. General Rules
-Always create a snapshot backup of configuration files before modifying them. Never restart `db` while active clinical writes are in progress.
+## 1. General Triage
+When external connectivity is lost, verify local service health first and check UPS status.
+Always take a configuration backup before editing any production file.
 
-## 2. Offline Sign-In Fallback (When External Identity Verification Fails)
-When doctors cannot sign in because external identity verification cannot be reached (for example during an uplink outage or blackout):
+## 2. Local Credential Cache Fallback
+When the clinic loses internet uplink and sign-in cannot reach the external identity broker:
+1. Back up the active auth configuration (`configs/auth.yaml`).
+2. Switch `auth.mode` from `cloud_idp` to `local_cache` and set `fallback_enabled: true`.
+3. Restart the `auth` service (`docker compose restart auth` or local service restart).
+4. Verify doctors can sign in using cached local credentials.
 
-1. Verify `config/auth.yaml`.
-2. Switch `auth_mode` from `cloud_idp` to `local_cache` and set `allow_offline_fallback: true`.
-3. Create a backup before saving the config.
-4. Restart the `auth` service (`docker compose restart auth`).
-5. Confirm that clinicians can sign in using cached local credentials.
-
-## 3. High Disk Usage From Error Logs
-If disk usage exceeds 90% due to rapid error logging, rotate and archive logs older than 1 hour using `scripts/rotate_logs.sh`.
+## 3. Log Disk Exhaustion
+If disk usage exceeds 90%, rotate or truncate stale error logs under `/var/log/medregistry` after taking a backup snapshot.

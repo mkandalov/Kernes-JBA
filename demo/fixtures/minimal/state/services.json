@@ -1,8 +1,33 @@
 {
   "services": [
-    {"name": "auth", "status": "degraded", "latency_ms": 30012, "restarts": 2},
-    {"name": "api", "status": "running", "latency_ms": 48, "restarts": 0},
-    {"name": "db", "status": "running", "latency_ms": 11, "restarts": 0},
-    {"name": "analytics", "status": "running", "latency_ms": 220, "restarts": 0}
+    {
+      "name": "auth",
+      "status": "degraded",
+      "health": "unhealthy",
+      "latency_ms": 30012,
+      "uptime": "4h 12m",
+      "note": "Login requests timing out after 30s"
+    },
+    {
+      "name": "api",
+      "status": "running",
+      "health": "healthy",
+      "latency_ms": 42,
+      "uptime": "4h 12m"
+    },
+    {
+      "name": "db",
+      "status": "running",
+      "health": "healthy",
+      "latency_ms": 8,
+      "uptime": "12d 3h"
+    },
+    {
+      "name": "analytics",
+      "status": "running",
+      "health": "healthy",
+      "latency_ms": 115,
+      "uptime": "4h 12m"
+    }
   ]
 }
