@@ -50,23 +50,29 @@ python -m dyzurny.acp_server
 ## 🔧 In progress / unfinished
 | What | Started by | Where it stopped | Files |
 |---|---|---|---|
-| — | — | — | — |
+| Live Ollama + Air smoke test | Misha | Waiting for Ollama (`qwen3:4b` locally or Tsimur's `qwen3:30b-a3b`) | `agent/`, `~/.jetbrains/acp.json` |
+| Real MCP tools server (`tools/server.py`) | Tsimur | Not started yet — `agent/` auto-switches from mock to MCP as soon as `tools/server.py` exists | `tools/` |
 
 ## 🌙 For Andrii (shift 2)
 _Misha/Tsimur fill this in before sleeping. Each item: what to do, where, how to verify._
-1. Main tasks from TEAM.md → "Shift 2".
-2. _…add unfinished items from `agent/` and `tools/` here…_
+1. **Already done for you:** `kb/*.md`, `demo/scenarios/s1..s4/` (`break.sh`/`reset.sh`), `docs/DATASET.md`, `docs/DEMO_SCRIPT.md`.
+2. **Your focus tonight:**
+   - Polish slides (`docs/PRESENTATION.md` / deck for **Sun 11:45** submission) based on `docs/DEMO_SCRIPT.md`.
+   - Build the offline incident dashboard + Black Box viewer (`dashboard/`) once the design is ready.
+   - Optional: dockerised `demo/medregistry` if needed (file-based `demo/state/` already works end-to-end).
+   - Help finish any remaining items from `tools/` if Tsimur leaves notes below.
+3. Verify end-to-end with `PYTHONPATH=agent agent/.venv/bin/python -m dyzurny.cli "..."`.
 
 ## ☀️ For the morning shift (filled in by Andrii)
 - _what was done overnight_
 - _what is broken / questions for Misha and Tsimur_
 
 ## ⚠️ Known issues
-- _—_
+- Ollama is not yet installed on Misha's Mac; live LLM test pending either `brew install ollama && ollama pull qwen3:4b` or Tsimur's LAN IP.
 
 ## 🧠 Decisions made along the way
 - **Final submission:** once the MVP is ready, all code is moved to the registered repo `https://github.com/refrigerator2/KERNES-AGENT-AI`. `Kernes-JBA` is the working repo.
-- **LLM:** `qwen3:30b-a3b` on Tsimur's 32 GB laptop as the team's LAN LLM server (demo model); `qwen3:14b` alternative; `qwen3:4b` on Misha's 8 GB M2 for dev and standalone fallback. Owner: Misha (Tsimur only keeps his machine running Ollama). See AGENTS.md §6.
+- **LLM:** `qwen3:30b-a3b` on Tsimur's 32 GB laptop as the team's LAN LLM server (demo model); `qwen3:14b` alternative; `qwen3:4b` on Misha's 8 GB M2 for dev and standalone fallback. Owner: Misha (Tsimur only keeps his machine running Ollama). See `AGENTS.md` §6.
 - **Night shift:** before sleeping Tsimur leaves his laptop on, plugged in, with `ollama serve` running — or Andrii uses `qwen3:4b`/`qwen3:14b` locally.
 - Working folder on Misha's machine: `~/Desktop/JB-Kernes/Kernes-JBA`.
 - Python for the whole stack (agent + MCP tools) for faster integration.

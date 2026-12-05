@@ -1,0 +1,5 @@
+agent-client-protocol==0.12.1
+httpx==0.29.0
+mcp==1.30.0
+pytest>=8.0.0
+pytest-asyncio>=0.24.0

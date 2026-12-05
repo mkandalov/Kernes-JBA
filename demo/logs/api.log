@@ -1,0 +1,3 @@
+        2026-12-05T22:56:00Z INFO  api-svc: GET /patients/ward-3 200 latency_ms=34
+        2026-12-05T22:58:12Z INFO  api-svc: POST /prescriptions 201 latency_ms=45
+        

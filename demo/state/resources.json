@@ -1,0 +1,7 @@
+{
+  "disk_percent": 96,
+  "disk_free_gb": 1.4,
+  "memory_percent": 68,
+  "cpu_percent": 34,
+  "largest_dir": "/var/log/medregistry (14.2 GB)"
+}

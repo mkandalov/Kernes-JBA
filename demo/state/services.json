@@ -1,0 +1,29 @@
+{
+  "scenario": "s1_cloud_auth_outage",
+  "services": [
+    {
+      "name": "auth",
+      "status": "degraded",
+      "latency_ms": 30012,
+      "restarts": 2
+    },
+    {
+      "name": "api",
+      "status": "running",
+      "latency_ms": 48,
+      "restarts": 0
+    },
+    {
+      "name": "db",
+      "status": "running",
+      "latency_ms": 11,
+      "restarts": 0
+    },
+    {
+      "name": "analytics",
+      "status": "degraded",
+      "latency_ms": 15000,
+      "restarts": 1
+    }
+  ]
+}

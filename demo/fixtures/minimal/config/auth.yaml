@@ -1,0 +1,6 @@
+# MedRegistry Auth Configuration
+auth_mode: cloud_idp
+cloud_idp_url: https://auth.cloud-idp.com/oauth/token
+cloud_timeout_ms: 30000
+local_cache_path: /etc/medregistry/local_credentials.db
+allow_offline_fallback: false
