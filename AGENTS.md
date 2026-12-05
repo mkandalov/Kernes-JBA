@@ -102,14 +102,17 @@ Each scenario has `demo/scenarios/sN/break.sh` and `reset.sh`.
 - **Python 3.11+** everywhere (one language = faster integration).
 - **ACP:** `agent-client-protocol` Python SDK or minimal JSON-RPC over stdio.
 - **MCP:** official `mcp` Python SDK.
-- **LLM (owner: Misha):** served by **Ollama** on `localhost:11434`, model name from env `OLLAMA_MODEL`.
-  | Profile | Model | RAM (Q4) | When |
+- **LLM (owner: Misha):** served by **Ollama**. Endpoint from env `OLLAMA_HOST` (default `http://localhost:11434`), model from env `OLLAMA_MODEL`.
+  **Setup = "office LLM server":** the strongest team laptop (Tsimur, 32 GB RAM) runs Ollama for the whole team over the **local network** (`OLLAMA_HOST=0.0.0.0 ollama serve`). No internet involved — this mirrors a real small company with one beefy box in the server room.
+  | Profile | Model | RAM (Q4) | Where |
   |---|---|---|---|
-  | **default** | `qwen3:4b` | ~2.6 GB | 8 GB laptops (Misha's M2 8 GB) with IntelliJ open; run in non-thinking mode (`/no_think`) for speed |
-  | strong | `qwen3:8b` | ~5.2 GB | 16 GB+ machines; best tool-calling quality, use for the final demo if available |
-  | fallback | `llama3.2:3b` | ~2.0 GB | if `qwen3:4b` is too slow / misbehaves |
-  - Keep context ≤ 8k tokens, keep tool schemas short, `temperature` 0.2.
-  - Never hard-code the model name; switching model must be a one-line env change.
+  | **demo / main** | `qwen3:30b-a3b` | ~19 GB | Tsimur's 32 GB machine. MoE: 30B knowledge, only 3B active → fast even on CPU; strong tool calling |
+  | alt strong | `qwen3:14b` | ~9 GB | if 30b-a3b is too slow on Tsimur's hardware, or on 16 GB machines |
+  | dev / fallback | `qwen3:4b` | ~2.6 GB | Misha's M2 8 GB for local development and as offline backup if the LAN server is down |
+  - Thinking mode off (`/no_think`) for tool loops; on only for final diagnosis/report if latency allows.
+  - Keep context ≤ 16k tokens (≤ 8k on `qwen3:4b`), short tool schemas, `temperature` 0.2.
+  - Never hard-code host or model; switching must be a one-line env change.
+  - **Jury note (task rules allow it):** the demo uses a 32 GB laptop as the local LLM server; on an 8 GB laptop the same agent runs fully standalone with `qwen3:4b`.
 - **Storage:** SQLite (WAL) for KB index and Black Box.
 - **Demo:** Docker Compose; every tool must also work **without Docker** using `demo/state/` files.
 

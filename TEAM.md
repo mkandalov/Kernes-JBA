@@ -23,7 +23,7 @@ The night is split: first two of us, then Andrii alone. Therefore:
 ### Shift 1: Misha + Tsimur (≈ 23:00 – 03:30)
 | Time | Misha | Tsimur |
 |---|---|---|
-| 23:00–23:45 | Install Ollama, `ollama pull qwen3:4b`, quick tool-calling test; `agent/` skeleton, `acp.json.example`, verify connection to Air | `tools/server.py` skeleton, result format (AGENTS §5.1) |
+| 23:00–23:45 | Install Ollama + `qwen3:4b` locally, connect to Tsimur's LAN server, quick tool-calling test; `agent/` skeleton, `acp.json.example`, verify connection to Air | Install Ollama, `ollama pull qwen3:30b-a3b`, run `OLLAMA_HOST=0.0.0.0 ollama serve`, share LAN IP; `tools/server.py` skeleton, result format (AGENTS §5.1) |
 | 23:45–00:15 | **Together:** `demo/fixtures/minimal` — a couple of logs, one runbook, `ups.json`. Nothing to test on without it | ← |
 | 00:15–02:00 | Ollama tool-calling loop, system prompt, mandatory source citations | Read-only tools: `service_status`, `read_logs`, `system_resources`, `power_status`, `git_history`, `search_docs` |
 | 02:00–03:00 | `request_permission` before mutating tools, status streaming | `blackbox`, `backup`/`restore`, `run_command` + whitelist, `propose_patch` |

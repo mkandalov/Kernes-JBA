@@ -98,7 +98,7 @@ flowchart LR
 ```
 
 - **Agent core:** Python, ACP over `stdio`, configured in `~/.jetbrains/acp.json`.
-- **Model:** small local model with tool calling via **Ollama** — default `qwen3:4b` (fits an 8 GB MacBook Air M2 next to IntelliJ), `qwen3:8b` on 16 GB+, `llama3.2:3b` fallback.
+- **Model:** small local model with tool calling via **Ollama** — `qwen3:30b-a3b` on a 32 GB team machine acting as a **LAN-only "office LLM server"** (one beefy box in the server room, typical for a small company); the same agent runs fully standalone on an 8 GB laptop with `qwen3:4b`.
 - **Tools:** exposed via an MCP server, deterministic and testable.
 - **Knowledge:** company runbooks, architecture docs, criticality list — indexed locally (SQLite FTS5 / embeddings).
 - **Safety:** citations required for every procedure, human approval for every write/command, automatic backup before changes, full audit trail.
@@ -127,7 +127,7 @@ flowchart LR
     "Dyzurny": {
       "command": "python",
       "args": ["-m", "dyzurny.acp_server"],
-      "env": { "OLLAMA_MODEL": "qwen3:4b" }
+      "env": { "OLLAMA_HOST": "http://localhost:11434", "OLLAMA_MODEL": "qwen3:30b-a3b" }
     }
   }
 }
