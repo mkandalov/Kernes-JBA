@@ -1,0 +1,5 @@
+        # MedRegistry Analytics Configuration
+        listen_port: 8002
+        telemetry_url: https://telemetry.medcloud-saas.eu/ingest
+        export_interval_s: 60
+        

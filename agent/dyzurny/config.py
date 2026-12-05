@@ -51,10 +51,15 @@ class Settings:
         tools_script = Path(
             os.environ.get("DYZURNY_TOOLS_SCRIPT", str(repo_root / "tools" / "server.py"))
         ).expanduser()
+        default_demo_dir = (
+            repo_root / "demo"
+            if (repo_root / "demo" / "state" / "services.json").exists()
+            else repo_root / "demo" / "fixtures" / "minimal"
+        )
         fixtures_dir = Path(
             os.environ.get(
                 "DYZURNY_FIXTURES_DIR",
-                str(repo_root / "demo" / "fixtures" / "minimal"),
+                str(default_demo_dir),
             )
         ).expanduser()
         reports_dir = Path(

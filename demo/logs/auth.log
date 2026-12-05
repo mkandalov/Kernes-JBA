@@ -1,0 +1,8 @@
+        2026-12-05T23:01:02Z INFO  auth-svc: login attempt user=dr.kowalski
+        2026-12-05T23:01:32Z ERROR auth-svc: timeout connecting to https://auth.cloud-idp.com/oauth/token after 30000ms
+        2026-12-05T23:01:32Z WARN  auth-svc: login rejected user=dr.kowalski reason=idp_unreachable
+        2026-12-05T23:02:10Z INFO  auth-svc: login attempt user=dr.nowak
+        2026-12-05T23:02:40Z ERROR auth-svc: timeout connecting to https://auth.cloud-idp.com/oauth/token after 30000ms
+        2026-12-05T23:02:40Z WARN  auth-svc: login rejected user=dr.nowak reason=idp_unreachable
+        2026-12-05T23:03:05Z ERROR auth-svc: timeout connecting to https://auth.cloud-idp.com/oauth/token after 30000ms
+        

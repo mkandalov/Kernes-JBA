@@ -42,6 +42,9 @@ python3 agent/install_acp.py --host http://127.0.0.1:11434 --model qwen3:30b-a3b
 - [x] Roles and plan (`TEAM.md`), contracts (`AGENTS.md`)
 - [x] `agent/` core: config, MCP client (FastMCP stdio verified) + mock backend, prompts + NIS2/client/handover templates, Ollama loop, ACP `stdio` server with native IDE colored diff previews, `install_acp.py`, CLI, 9 passing tests
 - [x] `demo/fixtures/minimal/` for `s1` smoke tests
+- [x] Full knowledge base in `kb/` (`emergency.md`, `criticality.md`, `architecture.md`, `nis2_reporting.md`) with numbered sections
+- [x] All 4 reproducible demo scenarios (`demo/scenarios/s1..s4/break.sh` & `reset.sh`, zero Docker required; `s1` active by default)
+- [x] Jury documentation: `docs/DATASET.md` and 5-minute `docs/DEMO_SCRIPT.md`
 - [x] `acp.json.example`
 
 ## 🔧 In progress / unfinished
@@ -52,8 +55,12 @@ python3 agent/install_acp.py --host http://127.0.0.1:11434 --model qwen3:30b-a3b
 
 ## 🌙 For Andrii (shift 2)
 _Misha/Tsimur fill this in before sleeping. Each item: what to do, where, how to verify._
-1. Main tasks from `TEAM.md` → "Shift 2": build `demo/medregistry`, scenarios `s1..s4`, `kb/*.md`, `docs/DATASET.md`, `docs/DEMO_SCRIPT.md`, `docs/PRESENTATION.md`.
-2. When adding `kb/*.md`, use numbered `##` headings so `search_docs` returns clean section citations.
+1. **Already done for you:** `kb/*.md`, `demo/scenarios/s1..s4/` (`break.sh`/`reset.sh`), `docs/DATASET.md`, `docs/DEMO_SCRIPT.md`.
+2. **Your focus tonight:**
+   - Polish slides (`docs/PRESENTATION.md` / deck for **Sun 11:45** submission) based on `docs/DEMO_SCRIPT.md`.
+   - Build the offline incident dashboard + Black Box viewer (`dashboard/`) once the design is ready.
+   - Optional: dockerised `demo/medregistry` if needed (file-based `demo/state/` already works end-to-end).
+   - Help finish any remaining items from `tools/` if Tsimur leaves notes below.
 3. Verify end-to-end with `PYTHONPATH=agent agent/.venv/bin/python -m dyzurny.cli "..."`.
 
 ## ☀️ For the morning shift (filled in by Andrii)
