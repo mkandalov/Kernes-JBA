@@ -1,0 +1,7 @@
+# MedRegistry auth service configuration
+auth:
+  mode: cloud_idp
+  idp_url: https://auth.cloud-idp.com/oauth/token
+  timeout_ms: 30000
+  local_cache_path: /var/lib/medregistry/local_users.sqlite
+  fallback_enabled: false

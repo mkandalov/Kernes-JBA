@@ -1,0 +1,8 @@
+{
+  "status": "on_battery",
+  "battery_percent": 35,
+  "estimated_runtime_min": 40,
+  "load_percent": 68,
+  "input_voltage": 0.0,
+  "ups_model": "APC Smart-UPS 1500"
+}

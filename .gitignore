@@ -4,3 +4,7 @@ __pycache__/
 .venv/
 reports/
 *.db
+.dyzurny/
+*.db-wal
+*.db-shm
+.pytest_cache/

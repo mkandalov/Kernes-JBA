@@ -1,0 +1,6 @@
+2026-12-05T23:10:01Z INFO auth Service started on :8001 (mode=cloud_idp)
+2026-12-05T23:14:12Z ERROR auth ConnectionTimeout: timeout connecting to https://auth.cloud-idp.com/oauth/token after 30000ms
+2026-12-05T23:14:43Z ERROR auth ConnectionTimeout: timeout connecting to https://auth.cloud-idp.com/oauth/token after 30000ms
+2026-12-05T23:15:14Z WARN auth Login failed for user dr.kowalski: upstream identity provider unreachable
+2026-12-05T23:15:45Z ERROR auth ConnectionTimeout: timeout connecting to https://auth.cloud-idp.com/oauth/token after 30000ms
+2026-12-05T23:16:02Z WARN auth Login failed for user dr.nowak: upstream identity provider unreachable
