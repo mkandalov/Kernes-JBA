@@ -1,49 +1,49 @@
-# HANDOFF.md — живой статус для того, кто заступает на смену
+# HANDOFF.md — Live Status for Whoever Takes the Next Shift
 
-> Обновлять **перед каждой передачей смены**. Самое свежее пиши сверху. Пиши так, чтобы человек (или AI-агент) без контекста понял, что делать.
+> Update **before every shift handover**. Newest information on top. Write so that a person (or an AI agent) with zero context knows what to do.
 
 ---
 
-## 🟢 Текущее состояние
-_Последнее обновление: 05.12 23:10 — Misha_
+## 🟢 Current state
+_Last updated: 05.12 23:15 — Misha_
 
-- Есть README, AGENTS.md, TEAM.md. Кода пока нет.
-- Идея и роли утверждены (см. README и TEAM.md).
+- README, AGENTS.md, TEAM.md exist. No code yet.
+- Idea and roles are agreed (see README and TEAM.md).
 
-## ▶️ Как запустить (заполнить, когда появится код)
+## ▶️ How to run (fill in once code exists)
 ```bash
 # 1. Ollama
 ollama pull qwen2.5-coder:7b
 # 2. Tools server
 python tools/server.py
-# 3. Agent (обычно запускает сам JetBrains Air через ~/.jetbrains/acp.json)
+# 3. Agent (normally started by JetBrains Air via ~/.jetbrains/acp.json)
 python -m dyzurny.acp_server
-# 4. Демо-сценарий
+# 4. Demo scenario
 ./demo/scenarios/s1/break.sh
 ```
 
-## ✅ Готово
-- [x] Концепт и README
-- [x] Роли и план (TEAM.md), контракты (AGENTS.md)
+## ✅ Done
+- [x] Concept and README
+- [x] Roles and plan (TEAM.md), contracts (AGENTS.md)
 
-## 🔧 В работе / не доделано
-| Что | Кто начал | Где остановился | Файлы |
+## 🔧 In progress / unfinished
+| What | Started by | Where it stopped | Files |
 |---|---|---|---|
 | — | — | — | — |
 
-## 🌙 Для Андрея (смена 2)
-_Misha/Tsimur заполняют перед сном. Каждый пункт: что сделать, где, как проверить._
-1. Основные задачи из TEAM.md → «Смена 2».
-2. _…сюда добавить недоделанное из `agent/` и `tools/`…_
+## 🌙 For Andrii (shift 2)
+_Misha/Tsimur fill this in before sleeping. Each item: what to do, where, how to verify._
+1. Main tasks from TEAM.md → "Shift 2".
+2. _…add unfinished items from `agent/` and `tools/` here…_
 
-## ☀️ Для утренней смены (заполняет Андрей)
-- _что сделано за ночь_
-- _что сломано / вопросы к Misha и Tsimur_
+## ☀️ For the morning shift (filled in by Andrii)
+- _what was done overnight_
+- _what is broken / questions for Misha and Tsimur_
 
-## ⚠️ Известные проблемы
+## ⚠️ Known issues
 - _—_
 
-## 🧠 Решения, принятые по ходу
-- **Финальная сдача:** когда MVP будет готов, весь код переносим в зарегистрированный репозиторий `https://github.com/refrigerator2/KERNES-AGENT-AI`. `Kernes-JBA` — рабочий репозиторий.
-- Весь стек на Python (агент + MCP-инструменты), чтобы быстрее интегрировать.
-- Все инструменты должны работать и **без Docker**, через `demo/state/*.json`, чтобы демо не упало.
+## 🧠 Decisions made along the way
+- **Final submission:** once the MVP is ready, all code is moved to the registered repo `https://github.com/refrigerator2/KERNES-AGENT-AI`. `Kernes-JBA` is the working repo.
+- Python for the whole stack (agent + MCP tools) for faster integration.
+- All tools must also work **without Docker**, using `demo/state/*.json`, so the demo cannot fail.

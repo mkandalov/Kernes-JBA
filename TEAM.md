@@ -1,55 +1,55 @@
-# TEAM.md — роли и план до дедлайна
+# TEAM.md — Roles & Plan Until the Deadline
 
-> Дедлайн: **вс 6.12, 12:00** (код заморожен). Презентацию отправить до **11:45** на katarzyna.kowalska@best.pw.edu.pl.
-> Технические правила и контракты лежат в [`AGENTS.md`](AGENTS.md). Текущее состояние и задачи для того, кто заступает, — в [`HANDOFF.md`](HANDOFF.md).
+> Deadline: **Sun 6.12, 12:00** (code freeze). Slides must be sent by **11:45** to katarzyna.kowalska@best.pw.edu.pl.
+> Technical rules and contracts: [`AGENTS.md`](AGENTS.md). Current state and next tasks for whoever takes over: [`HANDOFF.md`](HANDOFF.md).
 
-## Кто что делает
+## Who does what
 
-| Человек | Роль | Папки | Итог работы |
+| Person | Role | Folders | Deliverable |
 |---|---|---|---|
-| **Misha** | Agent core: ACP + LLM | `agent/` | Агент подключается в JetBrains Air, вызывает инструменты, просит разрешение, ссылается на источники |
-| **Tsimur** | Tools + безопасность | `tools/` | MCP-сервер со всеми инструментами, «чёрный ящик», бэкапы, whitelist команд |
-| **Andrii** | Демо, база знаний, презентация + ночной дежурный 😄 | `demo/`, `kb/`, `docs/` | Демо-система с 4 сценариями, runbook'и, `DATASET.md`, сценарий демо, слайды. Плюс доделывает то, что Misha и Tsimur оставили в `HANDOFF.md` |
+| **Misha** | Agent core: ACP + LLM | `agent/` | Agent connects to JetBrains Air, calls tools, asks for permission, cites sources |
+| **Tsimur** | Tools + safety | `tools/` | MCP server with all tools, Black Box, backups, command whitelist |
+| **Andrii** | Demo, knowledge base, presentation + night shift 😄 | `demo/`, `kb/`, `docs/` | Demo system with 4 scenarios, runbooks, `DATASET.md`, demo script, slides. Also finishes whatever Misha and Tsimur leave in `HANDOFF.md` |
 
-> 🐍 **Стек — Python везде** (агент, MCP-инструменты, демо-система). Misha любит Python, а один язык на всю команду ускоряет интеграцию ночью. Rust/Go не используем, если нет крайней необходимости.
+> 🐍 **Python everywhere** (agent, MCP tools, demo system). Misha loves Python, and a single language for the whole team makes night-time integration faster. No Rust/Go unless absolutely necessary.
 
-## Как работаем в три смены
+## Working in three shifts
 
-Ночью работаем по-разному: сначала вдвоём, потом Андрей один. Поэтому:
-- **Всё, что нужно другому человеку, должно лежать в репозитории**, а не в голове или чате.
-- Перед сном Misha и Tsimur **обязательно обновляют `HANDOFF.md` и пушат код**.
-- Андрей начинает с чтения `HANDOFF.md`, а не с вопросов в чат: мы будем спать.
+The night is split: first two of us, then Andrii alone. Therefore:
+- **Everything another person needs must be in the repo**, not in someone's head or in chat.
+- Before going to sleep, Misha and Tsimur **must update `HANDOFF.md` and push their code**.
+- Andrii starts by reading `HANDOFF.md`, not by asking in chat — we'll be asleep.
 
-### Смена 1: Misha + Tsimur (≈ 23:00 – 03:30)
-| Время | Misha | Tsimur |
+### Shift 1: Misha + Tsimur (≈ 23:00 – 03:30)
+| Time | Misha | Tsimur |
 |---|---|---|
-| 23:00–23:45 | Скелет `agent/`, `acp.json.example`, проверка подключения к Air | Скелет `tools/server.py`, формат результатов (AGENTS §5.1) |
-| 23:45–00:15 | **Вместе:** `demo/fixtures/minimal`: пара логов, один runbook, `ups.json`. Без этого не на чем тестировать | ← |
-| 00:15–02:00 | Цикл Ollama tool-calling, системный промпт, обязательные ссылки на источники | Read-only инструменты: `service_status`, `read_logs`, `system_resources`, `power_status`, `git_history`, `search_docs` |
-| 02:00–03:00 | `request_permission` перед мутирующими инструментами, стриминг статуса | `blackbox`, `backup`/`restore`, `run_command` + whitelist, `propose_patch` |
-| 03:00–03:30 | **Вместе:** прогон сценария `s1` на минимальных данных, **заполнить `HANDOFF.md`**, push в `main` | ← |
+| 23:00–23:45 | `agent/` skeleton, `acp.json.example`, verify connection to Air | `tools/server.py` skeleton, result format (AGENTS §5.1) |
+| 23:45–00:15 | **Together:** `demo/fixtures/minimal` — a couple of logs, one runbook, `ups.json`. Nothing to test on without it | ← |
+| 00:15–02:00 | Ollama tool-calling loop, system prompt, mandatory source citations | Read-only tools: `service_status`, `read_logs`, `system_resources`, `power_status`, `git_history`, `search_docs` |
+| 02:00–03:00 | `request_permission` before mutating tools, status streaming | `blackbox`, `backup`/`restore`, `run_command` + whitelist, `propose_patch` |
+| 03:00–03:30 | **Together:** run scenario `s1` on minimal data, **fill in `HANDOFF.md`**, push to `main` | ← |
 
-### Смена 2: Andrii один (≈ с 03:30 до утра)
-По порядку приоритета:
-1. Прочитать `HANDOFF.md` → проверить, что `main` запускается.
-2. **`demo/medregistry`** + сценарии `s1`…`s4` (`break.sh` / `reset.sh`) + реалистичные логи + `demo/state/*.json`.
-3. **`kb/`**: `emergency.md`, `criticality.md`, `architecture.md`, `nis2_reporting.md` с нумерованными разделами.
-4. Пункты из раздела «Для Андрея» в `HANDOFF.md` (недоделанные инструменты, баги).
-5. **`docs/DATASET.md`** (жюри требует описание данных), **`docs/DEMO_SCRIPT.md`**, черновик слайдов `docs/PRESENTATION.md`.
-6. Перед уходом спать / утром: обновить `HANDOFF.md`.
+### Shift 2: Andrii alone (≈ 03:30 until morning)
+In priority order:
+1. Read `HANDOFF.md` → check that `main` runs.
+2. **`demo/medregistry`** + scenarios `s1`…`s4` (`break.sh` / `reset.sh`) + realistic logs + `demo/state/*.json`.
+3. **`kb/`**: `emergency.md`, `criticality.md`, `architecture.md`, `nis2_reporting.md` with numbered sections.
+4. Items from the "For Andrii" section in `HANDOFF.md` (unfinished tools, bugs).
+5. **`docs/DATASET.md`** (required by the jury), **`docs/DEMO_SCRIPT.md`**, slide draft `docs/PRESENTATION.md`.
+6. Before leaving / in the morning: update `HANDOFF.md`.
 
-> Если что-то из Misha или Tsimur сломано и блокирует работу: не переписывай их код целиком. Сделай минимальный фикс, отметь его в `HANDOFF.md`, а работу продолжай на файлах из `demo/state/`.
+> If something from Misha or Tsimur is broken and blocks you: don't rewrite their code from scratch. Make a minimal fix, note it in `HANDOFF.md`, and keep working using the `demo/state/` files.
 
-### Смена 3: все вместе (≈ 09:00 – 12:00)
-| Время | Задача |
+### Shift 3: everyone (≈ 09:00 – 12:00)
+| Time | Task |
 |---|---|
-| 09:00–10:00 | Интеграция: все 4 сценария end-to-end в Air, фиксы |
-| 10:00–10:45 | Заморозка фич. Репетиция демо с выключенным Wi-Fi, **запись запасного видео демо** |
-| 10:45–11:30 | Финальные слайды, README, `DATASET.md` |
-| **11:45** | **Отправить презентацию** |
-| **12:00** | Код заморожен |
+| 09:00–10:00 | Integration: all 4 scenarios end-to-end in Air, fixes |
+| 10:00–10:45 | Feature freeze. Demo rehearsal with Wi-Fi off, **record a backup demo video** |
+| 10:45–11:30 | Final slides, README, `DATASET.md` |
+| **11:45** | **Send the presentation** |
+| **12:00** | Code freeze |
 
-## Правила
-- Ветки: `misha/*`, `tsimur/*`, `andrii/*`. В `main` мержим только то, что работает.
-- Меняешь общий контракт (AGENTS §5)? Обнови `AGENTS.md` и напиши об этом в `HANDOFF.md`.
-- Главная цель — **один идеально работающий сценарий `s1`**. Остальные три — бонус.
+## Rules
+- Branches: `misha/*`, `tsimur/*`, `andrii/*`. Merge into `main` only what works.
+- Changing a shared contract (AGENTS §5)? Update `AGENTS.md` and mention it in `HANDOFF.md`.
+- The main goal is **one perfectly working scenario `s1`**. The other three are a bonus.
