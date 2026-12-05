@@ -5,53 +5,66 @@
 ---
 
 ## 🟢 Current state
-_Last updated: 05.12 23:15 — Misha_
+_Last updated: 05.12 23:32 — Misha_
 
-- README, AGENTS.md, TEAM.md exist. No code yet.
-- Idea and roles are agreed (see README and TEAM.md).
+- **Misha's `agent/` core is implemented and tested (5/5 pytest passing).**
+  - ACP `stdio` server (`agent/dyzurny/acp_server.py`) ready for JetBrains Air (`acp.json.example`).
+  - Ollama tool-calling loop (`agent/dyzurny/loop.py`) with `think: false` for Qwen3, `temperature=0.2`, automatic `backup` before `propose_patch`/`run_command`, permission gates (`session/request_permission`), and local source citation footer.
+  - Real MCP `stdio` client (`agent/dyzurny/mcp_client.py`) targeting `tools/server.py`, plus automatic fixture-backed mock fallback (`agent/dyzurny/mock_tools.py`) when `tools/server.py` does not exist yet.
+  - Minimal `s1` fixtures in `demo/fixtures/minimal/` (`state/*.json`, `logs/auth.log`, `config/auth.yaml`, `kb/emergency.md`, `kb/criticality.md`).
+  - Terminal CLI (`python -m dyzurny.cli`) for quick testing without opening IntelliJ.
 
-## ▶️ How to run (fill in once code exists)
+## ▶️ How to run
 ```bash
-# 1. Ollama
-# On Tsimur's 32 GB machine (team LLM server, LAN only):
+# 0. Setup Python venv (once)
+python3 -m venv agent/.venv
+agent/.venv/bin/pip install -r agent/requirements.txt
+
+# 1. Run offline unit/smoke tests (no Ollama needed)
+PYTHONPATH=agent agent/.venv/bin/pytest -v agent/tests/test_agent.py
+
+# 2. Ollama (on Tsimur's 32 GB machine — LAN LLM server)
 OLLAMA_HOST=0.0.0.0 ollama serve
 ollama pull qwen3:30b-a3b
-# On other laptops:
+
+# 3. Quick CLI test (point to Tsimur's LAN IP, or localhost with qwen3:4b)
 export OLLAMA_HOST=http://<tsimur-lan-ip>:11434
 export OLLAMA_MODEL=qwen3:30b-a3b
-# Standalone fallback (no LAN): ollama pull qwen3:4b && export OLLAMA_MODEL=qwen3:4b OLLAMA_HOST=http://localhost:11434
-# 2. Tools server
-python tools/server.py
-# 3. Agent (normally started by JetBrains Air via ~/.jetbrains/acp.json)
-python -m dyzurny.acp_server
-# 4. Demo scenario
-./demo/scenarios/s1/break.sh
+PYTHONPATH=agent agent/.venv/bin/python -m dyzurny.cli "Doctors can't log in, what's going on?"
+
+# 4. JetBrains Air integration
+# Copy acp.json.example -> ~/.jetbrains/acp.json (adjust paths & OLLAMA_HOST)
 ```
 
 ## ✅ Done
 - [x] Concept and README
-- [x] Roles and plan (TEAM.md), contracts (AGENTS.md)
+- [x] Roles and plan (`TEAM.md`), contracts (`AGENTS.md`)
+- [x] `agent/` core: config, MCP client + mock backend, prompts + NIS2/client/handover templates, Ollama loop, ACP `stdio` server, CLI, 5 passing tests
+- [x] `demo/fixtures/minimal/` for `s1` smoke tests
+- [x] `acp.json.example`
 
 ## 🔧 In progress / unfinished
 | What | Started by | Where it stopped | Files |
 |---|---|---|---|
-| — | — | — | — |
+| Live Ollama + Air smoke test | Misha | Waiting for Ollama (`qwen3:4b` locally or Tsimur's `qwen3:30b-a3b`) | `agent/`, `~/.jetbrains/acp.json` |
+| Real MCP tools server (`tools/server.py`) | Tsimur | Not started yet — `agent/` auto-switches from mock to MCP as soon as `tools/server.py` exists | `tools/` |
 
 ## 🌙 For Andrii (shift 2)
 _Misha/Tsimur fill this in before sleeping. Each item: what to do, where, how to verify._
-1. Main tasks from TEAM.md → "Shift 2".
-2. _…add unfinished items from `agent/` and `tools/` here…_
+1. Main tasks from `TEAM.md` → "Shift 2": build `demo/medregistry`, scenarios `s1..s4`, `kb/*.md`, `docs/DATASET.md`, `docs/DEMO_SCRIPT.md`, `docs/PRESENTATION.md`.
+2. When adding `kb/*.md`, use numbered `##` headings so `search_docs` returns clean section citations.
+3. Verify end-to-end with `PYTHONPATH=agent agent/.venv/bin/python -m dyzurny.cli "..."`.
 
 ## ☀️ For the morning shift (filled in by Andrii)
 - _what was done overnight_
 - _what is broken / questions for Misha and Tsimur_
 
 ## ⚠️ Known issues
-- _—_
+- Ollama is not yet installed on Misha's Mac; live LLM test pending either `brew install ollama && ollama pull qwen3:4b` or Tsimur's LAN IP.
 
 ## 🧠 Decisions made along the way
 - **Final submission:** once the MVP is ready, all code is moved to the registered repo `https://github.com/refrigerator2/KERNES-AGENT-AI`. `Kernes-JBA` is the working repo.
-- **LLM:** `qwen3:30b-a3b` on Tsimur's 32 GB laptop as the team's LAN LLM server (demo model); `qwen3:14b` alternative; `qwen3:4b` on Misha's 8 GB M2 for dev and standalone fallback. Owner: Misha (Tsimur only keeps his machine running Ollama). See AGENTS.md §6.
+- **LLM:** `qwen3:30b-a3b` on Tsimur's 32 GB laptop as the team's LAN LLM server (demo model); `qwen3:14b` alternative; `qwen3:4b` on Misha's 8 GB M2 for dev and standalone fallback. Owner: Misha (Tsimur only keeps his machine running Ollama). See `AGENTS.md` §6.
 - **Night shift:** before sleeping Tsimur leaves his laptop on, plugged in, with `ollama serve` running — or Andrii uses `qwen3:4b`/`qwen3:14b` locally.
 - Working folder on Misha's machine: `~/Desktop/JB-Kernes/Kernes-JBA`.
 - Python for the whole stack (agent + MCP tools) for faster integration.
