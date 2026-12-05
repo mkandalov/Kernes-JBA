@@ -157,6 +157,8 @@ flowchart LR
 ---
 
 ## 7. Team — Kernes
-- **Misha** — agent core (Python, ACP, Ollama tool loop)
-- **Tsimur** — tools / MCP server, Black Box, data
-- **Andrii** — demo system, scenarios, visual layer
+- **Misha** — agent core (`agent/`: Python, ACP, Ollama tool loop)
+- **Tsimur** — tools & safety (`tools/`: MCP server, Black Box, backups, command whitelist)
+- **Andrii** — demo system, knowledge base, docs & presentation (`demo/`, `kb/`, `docs/`) + night-shift takeover
+
+📌 Roles, timeline and shift plan: [`TEAM.md`](TEAM.md) · Rules & contracts for AI coding agents: [`AGENTS.md`](AGENTS.md) · Current status / handoff: [`HANDOFF.md`](HANDOFF.md)
